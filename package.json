@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "docs:stage-main": "node scripts/stage_main_site.mjs",
+    "build:jetson-orin-nano": "node scripts/build_version.mjs jetson-orin-nano",
+    "build:jetrover-jetson-nano": "node scripts/build_version.mjs jetrover-jetson-nano",
+    "build:all": "node scripts/build_version.mjs jetson-orin-nano && node scripts/build_version.mjs jetrover-jetson-nano"
+  },
+  "dependencies": {
+    "vitepress": "^1.6.4"
+  },
+  "devDependencies": {
+    "markdown-it-mathjax3": "^4.3.2",
+    "sharp": "^0.34.5"
+  }
+}
