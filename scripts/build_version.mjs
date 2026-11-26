@@ -1,4 +1,5 @@
 import { rm, cp, readFile, writeFile } from 'fs/promises'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
 import { execSync } from 'child_process'
@@ -39,7 +40,7 @@ const versionRootIndex = await readFile(versionIndexPath, 'utf8')
 try {
   await writeFile(rootIndexPath, versionRootIndex)
 
-  console.log('\n[1/2] Copying content files...')
+  console.log('\n[1/3] Copying content files...')
   await rm(docsDocsDir, { recursive: true, force: true })
   await rm(docsStaticDir, { recursive: true, force: true })
   await cp(join(contentDir, 'docs'), docsDocsDir, { recursive: true })
@@ -47,13 +48,27 @@ try {
   console.log('  Done.')
 
   // 2. Build with VitePress
-  console.log('\n[2/2] Building with VitePress...')
+  console.log('\n[2/3] Building with VitePress...')
   execSync('npx vitepress build docs', {
     stdio: 'inherit',
     cwd: repositoryRoot,
     env: { ...process.env, DOCS_BASE: docsBase, DOCS_VERSION: version }
   })
   console.log('  Done.')
+
+  // Markdown download links are kept as URLs; VitePress does not emit their files.
+  console.log('\n[3/3] Copying source-code downloads...')
+  const sourceCodeDir = join(contentDir, '_static', 'source_code')
+  if (existsSync(sourceCodeDir)) {
+    await cp(
+      sourceCodeDir,
+      join(repositoryRoot, 'docs', '.vitepress', 'dist', '_static', 'source_code'),
+      { recursive: true }
+    )
+    console.log('  Done.')
+  } else {
+    console.log('  No source-code downloads for this version.')
+  }
 
   console.log(`\n========== ${version} build complete ==========\n`)
 } finally {
